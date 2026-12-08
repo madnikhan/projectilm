@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Instrument_Serif, Manrope } from "next/font/google";
 import Script from "next/script";
 import { AppProviders } from "@/components/providers/app-providers";
+import { APP_DESCRIPTION, APP_NAME } from "@/lib/brand";
 import { THEME_BOOTSTRAP_SCRIPT } from "@/lib/theme-bootstrap";
 import "./globals.css";
 
@@ -20,10 +21,6 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
-
-const APP_NAME = "ILM Academy";
-const APP_DESCRIPTION =
-  "Learn. Research. Discover. — Personal lifelong learning and academic research platform.";
 
 export const metadata: Metadata = {
   applicationName: APP_NAME,

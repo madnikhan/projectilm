@@ -1,4 +1,5 @@
 import { BookOpen } from "lucide-react";
+import { APP_NAME, APP_TAGLINE } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 
 type LogoProps = {
@@ -21,10 +22,10 @@ export function Logo({ className, showWordmark = true, compact = false }: LogoPr
       {showWordmark ? (
         <div className="min-w-0 leading-tight">
           <p className={cn("font-semibold tracking-tight text-foreground", compact ? "text-sm" : "text-base")}>
-            ILM Academy
+            {APP_NAME}
           </p>
           {!compact ? (
-            <p className="text-[11px] text-muted-foreground">Learn · Research · Discover</p>
+            <p className="text-[11px] text-muted-foreground">{APP_TAGLINE}</p>
           ) : null}
         </div>
       ) : null}

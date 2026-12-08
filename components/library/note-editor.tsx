@@ -6,7 +6,9 @@ import StarterKit from "@tiptap/starter-kit";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { VideoEmbed } from "@/components/library/tiptap/video-embed";
 import { deleteKnowledgeNote, updateKnowledgeNote } from "@/lib/actions/library";
+import { parseVideoUrl } from "@/lib/media/video-url";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -36,8 +38,9 @@ export function NoteEditor({ note }: NoteEditorProps) {
     extensions: [
       StarterKit,
       Placeholder.configure({
-        placeholder: "Write with [[wikilinks]] to connect ideas…",
+        placeholder: "Write with [[wikilinks]] or paste a YouTube/Vimeo link…",
       }),
+      VideoEmbed,
     ],
     content: (note.content as JSONContent | null) ?? {
       type: "doc",
@@ -49,8 +52,49 @@ export function NoteEditor({ note }: NoteEditorProps) {
         class:
           "prose prose-invert max-w-none min-h-64 rounded-2xl border border-border bg-background px-4 py-3 text-sm focus:outline-none",
       },
+      handlePaste(view, event) {
+        const text = event.clipboardData?.getData("text/plain")?.trim() ?? "";
+        if (!text || /\s/.test(text)) return false;
+        const parsed = parseVideoUrl(text);
+        if (!parsed) return false;
+        const type = view.state.schema.nodes.videoEmbed;
+        if (!type) return false;
+        event.preventDefault();
+        const node = type.create({
+          provider: parsed.provider,
+          videoId: parsed.videoId,
+          embedUrl: parsed.embedUrl,
+          originalUrl: parsed.originalUrl,
+        });
+        const tr = view.state.tr.replaceSelectionWith(node).scrollIntoView();
+        view.dispatch(tr);
+        return true;
+      },
     },
   });
+
+  function addVideo() {
+    const url = window.prompt("Paste a YouTube or Vimeo URL");
+    if (!url) return;
+    const parsed = parseVideoUrl(url);
+    if (!parsed) {
+      toast.error("Only YouTube and Vimeo links can be embedded.");
+      return;
+    }
+    editor
+      ?.chain()
+      .focus()
+      .insertContent({
+        type: "videoEmbed",
+        attrs: {
+          provider: parsed.provider,
+          videoId: parsed.videoId,
+          embedUrl: parsed.embedUrl,
+          originalUrl: parsed.originalUrl,
+        },
+      })
+      .run();
+  }
 
   function save() {
     startTransition(async () => {
@@ -110,10 +154,16 @@ export function NoteEditor({ note }: NoteEditorProps) {
       </div>
 
       <div className="space-y-1.5">
-        <Label>Content</Label>
+        <div className="flex items-center justify-between gap-2">
+          <Label>Content</Label>
+          <Button type="button" variant="outline" size="sm" onClick={addVideo} disabled={!editor}>
+            Add video
+          </Button>
+        </div>
         <EditorContent editor={editor} />
         <p className="text-xs text-muted-foreground">
-          Use `[[Note Title]]` to create connections. Backlinks update on save when the target note exists.
+          Use `[[Note Title]]` for connections. Paste a YouTube or Vimeo URL on its own line to
+          embed a player.
         </p>
       </div>
 

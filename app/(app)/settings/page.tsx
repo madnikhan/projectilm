@@ -68,7 +68,7 @@ export default async function SettingsPage() {
         <CardHeader>
           <CardTitle className="text-base">Data & PWA</CardTitle>
           <CardDescription>
-            Export a usable JSON backup and install ILM Academy on your device.
+            Export a usable JSON backup and install PROJECT ILM on your device.
           </CardDescription>
         </CardHeader>
         <CardContent>

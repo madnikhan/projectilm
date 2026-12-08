@@ -1,18 +1,6 @@
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
-import { seedArabic } from "./seed/arabic";
-import { seedComparativeReligion } from "./seed/comparative-religion";
-import { seedDepartments } from "./seed/departments";
-import { seedHadith } from "./seed/hadith";
-import { seedIslamicHistory } from "./seed/islamic-history";
-import { seedProphets } from "./seed/prophets";
-import { seedQuran } from "./seed/quran";
-import { seedResearchProjects } from "./seed/research-projects";
-import { seedResources } from "./seed/resources";
-import { seedRoadmap2027 } from "./seed/roadmap-2027";
-import { seedSciencePhilosophy } from "./seed/science-philosophy";
-import { seedWorldHistory } from "./seed/world-history";
-import type { SeedCtx } from "./seed/helpers";
+import { seedUserCurriculum } from "../lib/services/seed-user-curriculum";
 
 const prisma = new PrismaClient();
 
@@ -102,43 +90,7 @@ async function main() {
     });
   }
 
-  const ctx: SeedCtx = { prisma, userId: user.id };
-
-  console.log("Seeding departments A–H…");
-  const subjects = await seedDepartments(ctx);
-
-  console.log("Seeding Arabic Academy…");
-  await seedArabic(ctx, subjects.A.id);
-
-  console.log("Seeding Quran Academy…");
-  await seedQuran(ctx, subjects.B.id);
-
-  console.log("Seeding Hadith Academy…");
-  await seedHadith(ctx, subjects.C.id);
-
-  console.log("Seeding Prophets & Messengers…");
-  await seedProphets(ctx, subjects.D.id);
-
-  console.log("Seeding Islamic History…");
-  await seedIslamicHistory(ctx, subjects.E.id);
-
-  console.log("Seeding World History…");
-  await seedWorldHistory(ctx, subjects.F.id);
-
-  console.log("Seeding Comparative Religion…");
-  await seedComparativeReligion(ctx, subjects.G.id);
-
-  console.log("Seeding Science & Philosophy…");
-  await seedSciencePhilosophy(ctx, subjects.H.id);
-
-  console.log("Seeding Research Laboratory projects…");
-  await seedResearchProjects(ctx);
-
-  console.log("Seeding resource catalog (Source)…");
-  await seedResources(ctx);
-
-  console.log("Seeding 2027 roadmap KnowledgeNotes…");
-  await seedRoadmap2027(ctx);
+  await seedUserCurriculum(prisma, user.id, { log: true });
 
   for (const achievement of ACHIEVEMENTS) {
     await prisma.achievement.upsert({

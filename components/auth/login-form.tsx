@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { useSearchParams } from "next/navigation";
 import { login, type LoginState } from "@/lib/actions/auth";
@@ -33,8 +34,7 @@ export function LoginForm() {
           type="email"
           autoComplete="email"
           required
-          placeholder="learner@ilmacademy.local"
-          defaultValue="learner@ilmacademy.local"
+          placeholder="you@example.com"
         />
       </div>
 
@@ -47,12 +47,14 @@ export function LoginForm() {
           autoComplete="current-password"
           required
           placeholder="••••••••"
-          defaultValue="ilm-academy-2027"
         />
       </div>
 
       {state.error ? (
-        <p className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive" role="alert">
+        <p
+          className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+          role="alert"
+        >
           {state.error}
         </p>
       ) : null}
@@ -61,8 +63,11 @@ export function LoginForm() {
         {pending ? "Signing in…" : "Sign in"}
       </Button>
 
-      <p className="text-center text-xs text-muted-foreground">
-        Phase 1 demo account is prefilled. Change credentials via environment variables.
+      <p className="text-center text-sm text-muted-foreground">
+        New here?{" "}
+        <Link href="/register" className="text-primary hover:underline">
+          Create an account
+        </Link>
       </p>
     </form>
   );

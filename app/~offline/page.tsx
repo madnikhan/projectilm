@@ -5,7 +5,7 @@ export const metadata = { title: "Offline" };
 export default function OfflinePage() {
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-lg flex-col justify-center gap-4 px-6 py-10">
-      <p className="text-xs uppercase tracking-[0.16em] text-muted-foreground">ILM Academy</p>
+      <p className="text-xs uppercase tracking-[0.16em] text-muted-foreground">PROJECT ILM</p>
       <h1 className="font-[family-name:var(--font-instrument)] text-4xl tracking-tight">
         You are offline
       </h1>

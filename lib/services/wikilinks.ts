@@ -36,9 +36,16 @@ export function parseWikiLinks(input: string): ParsedWikiLink[] {
 /** Collect text recursively from TipTap JSON. */
 export function extractTextFromTipTap(doc: unknown): string {
   if (!doc || typeof doc !== "object") return "";
-  const node = doc as { text?: string; content?: unknown[] };
+  const node = doc as {
+    text?: string;
+    content?: unknown[];
+    attrs?: { originalUrl?: string; embedUrl?: string; videoId?: string };
+  };
   const parts: string[] = [];
   if (typeof node.text === "string") parts.push(node.text);
+  if (typeof node.attrs?.originalUrl === "string") parts.push(node.attrs.originalUrl);
+  if (typeof node.attrs?.embedUrl === "string") parts.push(node.attrs.embedUrl);
+  if (typeof node.attrs?.videoId === "string") parts.push(node.attrs.videoId);
   if (Array.isArray(node.content)) {
     for (const child of node.content) {
       parts.push(extractTextFromTipTap(child));

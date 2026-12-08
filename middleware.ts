@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 
-const publicPaths = ["/login", "/~offline"];
+const publicPaths = ["/login", "/register", "/~offline"];
 
 export default auth((req) => {
   const { pathname } = req.nextUrl;
@@ -21,7 +21,7 @@ export default auth((req) => {
     return NextResponse.redirect(loginUrl);
   }
 
-  if (isLoggedIn && pathname === "/login") {
+  if (isLoggedIn && (pathname === "/login" || pathname === "/register")) {
     return NextResponse.redirect(new URL("/", req.nextUrl.origin));
   }
 

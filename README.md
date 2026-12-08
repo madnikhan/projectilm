@@ -1,8 +1,10 @@
-# ILM Academy
+# PROJECT ILM
 
 **Learn. Research. Discover.**
 
-Personal lifelong learning, time-management, and academic research platform.
+Personal lifelong learning, time-management, and academic research platform (**PROJECT ILM**).
+
+Create an account at `/register` to get your own dashboard with a private curriculum clone. Existing accounts sign in at `/login`.
 
 Programme start: **1 January 2027** · Default timezone: **Europe/London**
 

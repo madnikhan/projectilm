@@ -2,9 +2,10 @@ import { Suspense } from "react";
 import { Logo } from "@/components/brand/logo";
 import { LoginForm } from "@/components/auth/login-form";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { APP_NAME } from "@/lib/brand";
 
 export const metadata = {
-  title: "Sign in · ILM Academy",
+  title: `Sign in · ${APP_NAME}`,
 };
 
 export default function LoginPage() {

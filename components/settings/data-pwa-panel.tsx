@@ -62,7 +62,7 @@ export function DataPwaPanel() {
         <p className="font-medium">Install as app</p>
         <p className="text-muted-foreground">
           {isStandalone
-            ? "ILM Academy is already running in installed/standalone mode."
+            ? "PROJECT ILM is already running in installed/standalone mode."
             : "Install to your home screen for a full-screen study experience."}
         </p>
         {installEvent ? (
@@ -77,7 +77,7 @@ export function DataPwaPanel() {
               setInstallEvent(null);
             }}
           >
-            Install ILM Academy
+            Install PROJECT ILM
           </Button>
         ) : (
           <p className="text-xs text-muted-foreground">

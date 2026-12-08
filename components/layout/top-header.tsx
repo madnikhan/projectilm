@@ -1,6 +1,7 @@
 import { Logo } from "@/components/brand/logo";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { UserMenu } from "@/components/layout/user-menu";
+import { APP_NAME } from "@/lib/brand";
 
 type TopHeaderProps = {
   name?: string | null;
@@ -17,7 +18,7 @@ export function TopHeader({ name, email, showBrand = true }: TopHeaderProps) {
             <Logo compact />
           </div>
         ) : (
-          <div className="text-sm text-muted-foreground md:hidden">ILM Academy</div>
+          <div className="text-sm text-muted-foreground md:hidden">{APP_NAME}</div>
         )}
         <p className="hidden text-sm text-muted-foreground md:block">
           Personal lifelong learning workspace
