@@ -3,6 +3,7 @@ import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { authConfig } from "@/lib/auth.config";
 import { prisma } from "@/lib/db";
 
 const credentialsSchema = z.object({
@@ -11,11 +12,11 @@ const credentialsSchema = z.object({
 });
 
 /**
- * Phase 2 auth: users live in Postgres (Prisma).
- * Auth.js Credentials provider requires JWT sessions (Auth.js limitation).
- * Database session strategy remains the target if/when magic-link or OAuth is added.
+ * Full Auth.js config for Node (API routes + server actions).
+ * Middleware uses the Edge-safe subset in auth.config.ts.
  */
 export const { handlers, auth, signIn, signOut } = NextAuth({
+  ...authConfig,
   providers: [
     Credentials({
       name: "Credentials",
@@ -43,33 +44,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       },
     }),
   ],
-  session: {
-    strategy: "jwt",
-  },
-  pages: {
-    signIn: "/login",
-  },
-  callbacks: {
-    jwt: async ({ token, user }) => {
-      if (user) {
-        token.sub = user.id;
-        token.name = user.name;
-        token.email = user.email;
-      }
-      return token;
-    },
-    session: async ({ session, token }) => {
-      if (session.user) {
-        session.user.id = token.sub ?? "";
-        session.user.name =
-          typeof token.name === "string" ? token.name : session.user.name;
-        session.user.email =
-          typeof token.email === "string" ? token.email : session.user.email;
-      }
-      return session;
-    },
-  },
-  trustHost: true,
 });
 
 export type AppUser = {
