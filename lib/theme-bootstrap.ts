@@ -1,0 +1,2 @@
+/** Inline bootstrap for root layout — avoids client-rendered <script> (React 19). */
+export const THEME_BOOTSTRAP_SCRIPT = `(function(){try{var t=localStorage.getItem('theme')||'dark';var d=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';var r=t==='system'?d:t;var e=document.documentElement;e.classList.remove('light','dark');e.classList.add(r);e.style.colorScheme=r;}catch(e){}})();`;

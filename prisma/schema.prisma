@@ -1,0 +1,802 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Enums ───────────────────────────────────────────────────────────────────
+
+enum ThemeMode {
+  SYSTEM
+  LIGHT
+  DARK
+}
+
+enum ActivityStatus {
+  PENDING
+  COMPLETED
+  MISSED
+  RESCHEDULED
+  CANCELLED
+}
+
+enum StudySessionStatus {
+  RUNNING
+  PAUSED
+  COMPLETED
+  CANCELLED
+}
+
+enum TimerMode {
+  STOPWATCH
+  POMODORO
+  DEEP_WORK
+  CUSTOM
+}
+
+enum LessonProgressStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum LessonActivityType {
+  READING
+  EXERCISE
+  QUIZ_LINK
+  VOCABULARY
+  CUSTOM
+}
+
+enum DifficultyLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum ResearchStatus {
+  IDEA
+  PLANNED
+  RESEARCHING
+  ANALYSIS
+  DRAFTING
+  COMPLETED
+}
+
+enum SourceType {
+  PRIMARY_SOURCE
+  ACADEMIC_PUBLICATION
+  SCHOLARLY_INTERPRETATION
+  HISTORICAL_EVIDENCE
+  SECONDARY_SOURCE
+  UNVERIFIED_CLAIM
+}
+
+enum VerificationStatus {
+  UNVERIFIED
+  VERIFIED
+  DISPUTED
+  REJECTED
+}
+
+enum DatePrecision {
+  EXACT
+  APPROXIMATE
+  DISPUTED
+  UNKNOWN
+}
+
+enum TimelineCategory {
+  PROPHETS
+  ISLAMIC_HISTORY
+  WORLD_HISTORY
+  ANCIENT_CIVILISATIONS
+  RELIGIOUS_HISTORY
+  SCIENTIFIC_DISCOVERIES
+}
+
+enum AttachmentEntityType {
+  LESSON
+  RESEARCH_PROJECT
+  RESEARCH_NOTE
+  KNOWLEDGE_NOTE
+  SOURCE
+  TIMELINE_EVENT
+  PROPHET_PROFILE
+}
+
+enum ReviewRating {
+  AGAIN
+  HARD
+  GOOD
+  EASY
+}
+
+enum XpReason {
+  LESSON_COMPLETED
+  ACTIVITY_COMPLETED
+  QUIZ_PASSED
+  REVIEW_COMPLETED
+  RESEARCH_MILESTONE
+  STREAK_BONUS
+  MANUAL_ADJUSTMENT
+}
+
+// ─── Auth.js ─────────────────────────────────────────────────────────────────
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  passwordHash  String?
+  totalXp       Int       @default(0)
+  level         Int       @default(1)
+  currentStreak Int       @default(0)
+  longestStreak Int       @default(0)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts          Account[]
+  sessions          Session[]
+  preferences       UserPreferences?
+  studyGoals        StudyGoals?
+  subjects          Subject[]
+  courses           Course[]
+  modules           Module[]
+  lessons           Lesson[]
+  lessonActivities  LessonActivity[]
+  lessonProgress    LessonProgress[]
+  prophetProfiles   ProphetProfile[]
+  scheduleActivities ScheduleActivity[]
+  dailyTasks        DailyTask[]
+  studySessions     StudySession[]
+  researchProjects  ResearchProject[]
+  researchQuestions ResearchQuestion[]
+  researchNotes     ResearchNote[]
+  researchFindings  ResearchFinding[]
+  sources           Source[]
+  knowledgeNotes    KnowledgeNote[]
+  timelineEvents    TimelineEvent[]
+  flashcards        Flashcard[]
+  quizzes           Quiz[]
+  quizAttempts      QuizAttempt[]
+  progressRecords   ProgressRecord[]
+  xpLedger          XpLedger[]
+  userAchievements  UserAchievement[]
+  attachments       Attachment[]
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// ─── Preferences ─────────────────────────────────────────────────────────────
+
+model UserPreferences {
+  id                     String    @id @default(cuid())
+  userId                 String    @unique
+  theme                  ThemeMode @default(DARK)
+  timezone               String    @default("Europe/London")
+  locale                 String    @default("en-GB")
+  programmeStartDate     DateTime  @db.Date
+  weekStartsOn           Int       @default(1)
+  restDayOfWeek          Int       @default(5)
+  notificationsEnabled   Boolean   @default(true)
+  pwaInstallDismissed    Boolean   @default(false)
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model StudyGoals {
+  id                   String   @id @default(cuid())
+  userId               String   @unique
+  dailyTargetMinutes   Int      @default(180)
+  weeklyTargetMinutes  Int      @default(1080)
+  studyDaysMask        Int      @default(62) // bits for Mon–Sun; default six study days
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ─── Learning Academy ────────────────────────────────────────────────────────
+
+model Subject {
+  id             String   @id @default(cuid())
+  userId         String
+  name           String
+  slug           String
+  description    String?
+  departmentCode String?
+  sortOrder      Int      @default(0)
+  color          String?
+  icon           String?
+  isSystem       Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courses         Course[]
+  scheduleActivities ScheduleActivity[]
+  studySessions   StudySession[]
+  flashcards      Flashcard[]
+  prophetProfiles ProphetProfile[]
+
+  @@unique([userId, slug])
+  @@index([userId, sortOrder])
+}
+
+model Course {
+  id                 String           @id @default(cuid())
+  userId             String
+  subjectId          String
+  name               String
+  slug               String
+  description        String?
+  sortOrder          Int              @default(0)
+  estimatedMinutes   Int?
+  isArchived         Boolean          @default(false)
+  isSystem           Boolean          @default(false)
+  difficulty         DifficultyLevel?
+  programmeTags      String[]         @default([])
+  prerequisiteSlugs  String[]         @default([])
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+
+  user               User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject            Subject             @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  modules            Module[]
+  scheduleActivities ScheduleActivity[]
+  studySessions      StudySession[]
+  prophetProfile     ProphetProfile?
+
+  @@unique([userId, subjectId, slug])
+  @@index([subjectId, sortOrder])
+  @@index([userId])
+}
+
+model Module {
+  id          String   @id @default(cuid())
+  userId      String
+  courseId    String
+  name        String
+  slug        String
+  description String?
+  sortOrder   Int      @default(0)
+  isSystem    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course        Course         @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessons       Lesson[]
+  studySessions StudySession[]
+
+  @@unique([userId, courseId, slug])
+  @@index([courseId, sortOrder])
+  @@index([userId])
+}
+
+model Lesson {
+  id               String           @id @default(cuid())
+  userId           String
+  moduleId         String
+  name             String
+  slug             String
+  objectives       String?
+  content          Json?
+  estimatedMinutes Int?
+  sortOrder        Int              @default(0)
+  isSystem         Boolean          @default(false)
+  difficulty       DifficultyLevel?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  user               User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  module             Module              @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  activities         LessonActivity[]
+  progress           LessonProgress[]
+  scheduleActivities ScheduleActivity[]
+  studySessions      StudySession[]
+  flashcards         Flashcard[]
+  quizzes            Quiz[]
+
+  @@unique([userId, moduleId, slug])
+  @@index([moduleId, sortOrder])
+  @@index([userId])
+}
+
+model LessonActivity {
+  id               String             @id @default(cuid())
+  userId           String
+  lessonId         String
+  title            String
+  type             LessonActivityType @default(CUSTOM)
+  content          Json?
+  sortOrder        Int                @default(0)
+  estimatedMinutes Int?
+  isRequired       Boolean            @default(true)
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@index([lessonId, sortOrder])
+  @@index([userId])
+}
+
+model LessonProgress {
+  id            String               @id @default(cuid())
+  userId        String
+  lessonId      String
+  status        LessonProgressStatus @default(NOT_STARTED)
+  actualMinutes Int                  @default(0)
+  completedAt   DateTime?
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, lessonId])
+  @@index([userId, status])
+}
+
+model ProphetProfile {
+  id                    String   @id @default(cuid())
+  userId                String
+  subjectId             String?
+  courseId              String?  @unique
+  name                  String
+  slug                  String
+  quranicReferences     String?
+  hadithReferences      String?
+  tafsirReferences      String?
+  narrative             Json?
+  historicalContext     String?
+  relatedLocations      String[] @default([])
+  relatedCivilisations  String[] @default([])
+  researchQuestions     String?
+  notes                 String?
+  sortOrder             Int      @default(0)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject Subject? @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  course  Course?  @relation(fields: [courseId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, slug])
+  @@index([userId, sortOrder])
+}
+
+// ─── Schedule & Timer (schema ready for Phase 3) ─────────────────────────────
+
+model ScheduleActivity {
+  id                     String         @id @default(cuid())
+  userId                 String
+  title                  String
+  description            String?
+  subjectId              String?
+  courseId               String?
+  lessonId               String?
+  startsAt               DateTime
+  endsAt                 DateTime
+  plannedMinutes         Int
+  actualMinutes          Int?
+  status                 ActivityStatus @default(PENDING)
+  isRecurring            Boolean        @default(false)
+  recurrenceRule         String?
+  recurrenceEndsAt       DateTime?
+  timezone               String         @default("Europe/London")
+  reminderMinutesBefore  Int?
+  createdAt              DateTime       @default(now())
+  updatedAt              DateTime       @updatedAt
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject       Subject?       @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  course        Course?        @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  lesson        Lesson?        @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  dailyTasks    DailyTask[]
+  studySessions StudySession[]
+
+  @@index([userId, startsAt])
+  @@index([userId, status])
+}
+
+model DailyTask {
+  id                 String   @id @default(cuid())
+  userId             String
+  date               DateTime @db.Date
+  title              String
+  isCompleted        Boolean  @default(false)
+  scheduleActivityId String?
+  sortOrder          Int      @default(0)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  scheduleActivity ScheduleActivity? @relation(fields: [scheduleActivityId], references: [id], onDelete: SetNull)
+
+  @@index([userId, date])
+}
+
+model StudySession {
+  id                 String              @id @default(cuid())
+  userId             String
+  status             StudySessionStatus
+  timerMode          TimerMode           @default(POMODORO)
+  focusMinutes       Int?
+  breakMinutes       Int?
+  startedAt          DateTime
+  endedAt            DateTime?
+  pausedMs           Int                 @default(0)
+  lastPausedAt       DateTime?
+  activeMs           Int?
+  subjectId          String?
+  courseId           String?
+  moduleId           String?
+  lessonId           String?
+  researchProjectId  String?
+  scheduleActivityId String?
+  notes              String?
+  clientSessionKey   String?
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+
+  user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject          Subject?          @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  course           Course?           @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  module           Module?           @relation(fields: [moduleId], references: [id], onDelete: SetNull)
+  lesson           Lesson?           @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  researchProject  ResearchProject?  @relation(fields: [researchProjectId], references: [id], onDelete: SetNull)
+  scheduleActivity ScheduleActivity? @relation(fields: [scheduleActivityId], references: [id], onDelete: SetNull)
+
+  @@index([userId, startedAt])
+  @@index([userId, status])
+  @@unique([userId, clientSessionKey])
+}
+
+// ─── Research (schema ready for Phase 4) ─────────────────────────────────────
+
+model ResearchProject {
+  id            String          @id @default(cuid())
+  userId        String
+  title         String
+  mainQuestion  String
+  objectives    String?
+  methodology   String?
+  status        ResearchStatus  @default(IDEA)
+  conclusion    Json?
+  sortOrder     Int             @default(0)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  user        User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  questions   ResearchQuestion[]
+  notes       ResearchNote[]
+  findings    ResearchFinding[]
+  sources     Source[]
+  sessions    StudySession[]
+  events      TimelineEvent[]
+
+  @@index([userId, status])
+}
+
+model ResearchQuestion {
+  id        String   @id @default(cuid())
+  userId    String
+  projectId String
+  question  String
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user    User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  project ResearchProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, sortOrder])
+}
+
+model ResearchNote {
+  id        String   @id @default(cuid())
+  userId    String
+  projectId String
+  title     String
+  content   Json?
+  tags      String[] @default([])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user    User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  project ResearchProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+}
+
+model ResearchFinding {
+  id                 String             @id @default(cuid())
+  userId             String
+  projectId          String
+  content            String
+  category           String?
+  verificationStatus VerificationStatus @default(UNVERIFIED)
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  user    User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  project ResearchProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+}
+
+model Source {
+  id                 String             @id @default(cuid())
+  userId             String
+  title              String
+  author             String?
+  publisher          String?
+  publishedAt        String?
+  url                String?
+  isbn               String?
+  doi                String?
+  pageNumbers        String?
+  sourceType         SourceType         @default(SECONDARY_SOURCE)
+  verificationStatus VerificationStatus @default(UNVERIFIED)
+  researchProjectId  String?
+  notes              String?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  researchProject ResearchProject? @relation(fields: [researchProjectId], references: [id], onDelete: SetNull)
+
+  @@index([userId, sourceType])
+  @@index([userId, researchProjectId])
+}
+
+// ─── Knowledge Library ───────────────────────────────────────────────────────
+
+model KnowledgeNote {
+  id         String   @id @default(cuid())
+  userId     String
+  title      String
+  slug       String
+  content    Json?
+  folderPath String?
+  tags       String[] @default([])
+  category   String?
+  isPinned   Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  user          User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  connectionsFrom NoteConnection[] @relation("FromNote")
+  connectionsTo   NoteConnection[] @relation("ToNote")
+
+  @@unique([userId, slug])
+  @@index([userId, updatedAt])
+}
+
+model NoteConnection {
+  id         String   @id @default(cuid())
+  fromNoteId String
+  toNoteId   String
+  label      String?
+  createdAt  DateTime @default(now())
+
+  fromNote KnowledgeNote @relation("FromNote", fields: [fromNoteId], references: [id], onDelete: Cascade)
+  toNote   KnowledgeNote @relation("ToNote", fields: [toNoteId], references: [id], onDelete: Cascade)
+
+  @@unique([fromNoteId, toNoteId])
+}
+
+// ─── Timeline Explorer ───────────────────────────────────────────────────────
+
+model TimelineEvent {
+  id                   String           @id @default(cuid())
+  userId               String
+  title                String
+  description          String?
+  startDate            DateTime?
+  endDate              DateTime?
+  datePrecision        DatePrecision    @default(UNKNOWN)
+  dateConfidence       Int?
+  dateNote             String?
+  category             TimelineCategory
+  periodLabel          String?
+  location             String?
+  relatedPeople        String[]         @default([])
+  relatedCivilisations String[]         @default([])
+  researchProjectId    String?
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  researchProject ResearchProject? @relation(fields: [researchProjectId], references: [id], onDelete: SetNull)
+
+  @@index([userId, category])
+  @@index([userId, startDate])
+}
+
+// ─── Revision Centre ─────────────────────────────────────────────────────────
+
+model Flashcard {
+  id           String   @id @default(cuid())
+  userId       String
+  front        String
+  back         String
+  deck         String?
+  tags         String[] @default([])
+  subjectId    String?
+  lessonId     String?
+  intervalDays Int      @default(1)
+  easeFactor   Float    @default(2.5)
+  dueAt        DateTime @default(now())
+  repetitions  Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user     User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject  Subject?        @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  lesson   Lesson?         @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  reviews  ReviewHistory[]
+
+  @@index([userId, dueAt])
+}
+
+model ReviewHistory {
+  id             String       @id @default(cuid())
+  flashcardId    String
+  reviewedAt     DateTime     @default(now())
+  rating         ReviewRating
+  intervalBefore Int
+  intervalAfter  Int
+
+  flashcard Flashcard @relation(fields: [flashcardId], references: [id], onDelete: Cascade)
+
+  @@index([flashcardId, reviewedAt])
+}
+
+model Quiz {
+  id        String   @id @default(cuid())
+  userId    String
+  lessonId  String?
+  title     String
+  questions Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user     User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson   Lesson?       @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  attempts QuizAttempt[]
+
+  @@index([userId])
+}
+
+model QuizAttempt {
+  id          String    @id @default(cuid())
+  userId      String
+  quizId      String
+  score       Float?
+  answers     Json?
+  startedAt   DateTime  @default(now())
+  completedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  quiz Quiz @relation(fields: [quizId], references: [id], onDelete: Cascade)
+
+  @@index([userId, quizId])
+}
+
+// ─── Gamification & Analytics helpers ────────────────────────────────────────
+
+model ProgressRecord {
+  id            String   @id @default(cuid())
+  userId        String
+  date          DateTime @db.Date
+  studyMinutes  Int      @default(0)
+  lessonsDone   Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date])
+}
+
+model Achievement {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  title       String
+  description String
+  icon        String?
+  xpReward    Int      @default(0)
+  criteria    Json?
+  createdAt   DateTime @default(now())
+
+  users UserAchievement[]
+}
+
+model UserAchievement {
+  id            String   @id @default(cuid())
+  userId        String
+  achievementId String
+  earnedAt      DateTime @default(now())
+  meta          Json?
+
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  achievement Achievement @relation(fields: [achievementId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, achievementId])
+}
+
+model XpLedger {
+  id        String   @id @default(cuid())
+  userId    String
+  amount    Int
+  reason    XpReason
+  refType   String?
+  refId     String?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model Attachment {
+  id          String               @id @default(cuid())
+  userId      String
+  entityType  AttachmentEntityType
+  entityId    String
+  fileName    String
+  mimeType    String
+  sizeBytes   Int
+  storagePath String
+  createdAt   DateTime             @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([entityType, entityId])
+  @@index([userId])
+}

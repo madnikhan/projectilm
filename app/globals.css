@@ -1,0 +1,190 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-manrope);
+  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-instrument);
+  --font-heading: var(--font-manrope);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* Light theme — warm paper */
+:root {
+  --background: #f7f6f3;
+  --foreground: #1a1c1f;
+  --card: #ffffff;
+  --card-foreground: #1a1c1f;
+  --popover: #ffffff;
+  --popover-foreground: #1a1c1f;
+  --primary: #b8942d;
+  --primary-foreground: #0f1115;
+  --secondary: #efece4;
+  --secondary-foreground: #1a1c1f;
+  --muted: #efece4;
+  --muted-foreground: #5c6370;
+  --accent: #efece4;
+  --accent-foreground: #1a1c1f;
+  --destructive: #b54a3c;
+  --border: #e2e0da;
+  --input: #e2e0da;
+  --ring: #b8942d;
+  --success: #1f9d57;
+  --success-foreground: #ffffff;
+  --chart-1: #b8942d;
+  --chart-2: #1f9d57;
+  --chart-3: #5c6370;
+  --chart-4: #3d6b8c;
+  --chart-5: #8b5e3c;
+  --radius: 1rem;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #1a1c1f;
+  --sidebar-primary: #b8942d;
+  --sidebar-primary-foreground: #0f1115;
+  --sidebar-accent: #efece4;
+  --sidebar-accent-foreground: #1a1c1f;
+  --sidebar-border: #e2e0da;
+  --sidebar-ring: #b8942d;
+}
+
+/* Dark theme — charcoal / gold (default product look) */
+.dark {
+  --background: #0f1115;
+  --foreground: #f5f2eb;
+  --card: #171a21;
+  --card-foreground: #f5f2eb;
+  --popover: #171a21;
+  --popover-foreground: #f5f2eb;
+  --primary: #d4af37;
+  --primary-foreground: #0f1115;
+  --secondary: #222733;
+  --secondary-foreground: #f5f2eb;
+  --muted: #222733;
+  --muted-foreground: #8b909a;
+  --accent: #222733;
+  --accent-foreground: #f5f2eb;
+  --destructive: #c45c4e;
+  --border: #2a2f3a;
+  --input: #2a2f3a;
+  --ring: #d4af37;
+  --success: #2ecc71;
+  --success-foreground: #0f1115;
+  --chart-1: #d4af37;
+  --chart-2: #2ecc71;
+  --chart-3: #8b909a;
+  --chart-4: #5b8fb9;
+  --chart-5: #c4a484;
+  --sidebar: #12151c;
+  --sidebar-foreground: #f5f2eb;
+  --sidebar-primary: #d4af37;
+  --sidebar-primary-foreground: #0f1115;
+  --sidebar-accent: #222733;
+  --sidebar-accent-foreground: #f5f2eb;
+  --sidebar-border: #2a2f3a;
+  --sidebar-ring: #d4af37;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+
+  html {
+    @apply font-sans;
+  }
+}
+
+@layer utilities {
+  .font-display {
+    font-family: var(--font-instrument), ui-serif, Georgia, serif;
+  }
+
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+/* FullCalendar theming to match ILM dark/light surfaces */
+.ilm-calendar .fc {
+  --fc-border-color: var(--border);
+  --fc-page-bg-color: transparent;
+  --fc-neutral-bg-color: var(--muted);
+  --fc-list-event-hover-bg-color: color-mix(in oklab, var(--primary) 12%, transparent);
+  --fc-today-bg-color: color-mix(in oklab, var(--primary) 8%, transparent);
+  --fc-event-text-color: #0f1115;
+  --fc-button-bg-color: var(--secondary);
+  --fc-button-border-color: var(--border);
+  --fc-button-text-color: var(--foreground);
+  --fc-button-hover-bg-color: var(--muted);
+  --fc-button-hover-border-color: var(--border);
+  --fc-button-active-bg-color: color-mix(in oklab, var(--primary) 20%, transparent);
+  --fc-button-active-border-color: var(--primary);
+  color: var(--foreground);
+}
+
+.ilm-calendar .fc .fc-toolbar-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.ilm-calendar .fc .fc-button {
+  border-radius: 0.75rem;
+  box-shadow: none !important;
+  text-transform: capitalize;
+}
+
+.ilm-calendar .fc .fc-event {
+  border-radius: 0.55rem;
+  padding: 1px 4px;
+  font-size: 0.75rem;
+}
